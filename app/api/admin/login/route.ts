@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { checkPassword, setSessionCookie } from '@/lib/auth';
+import { browserIsHttps, checkPassword, setSessionCookie } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,6 +26,6 @@ export async function POST(request: Request) {
   }
 
   fails = 0;
-  setSessionCookie();
+  setSessionCookie(browserIsHttps(request));
   return NextResponse.json({ ok: true });
 }

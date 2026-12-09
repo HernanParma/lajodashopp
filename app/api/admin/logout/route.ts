@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server';
-import { clearSessionCookie } from '@/lib/auth';
+import { browserIsHttps, clearSessionCookie } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
-export async function POST() {
-  clearSessionCookie();
+export async function POST(request: Request) {
+  clearSessionCookie(browserIsHttps(request));
   return NextResponse.json({ ok: true });
 }

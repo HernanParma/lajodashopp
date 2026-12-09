@@ -52,21 +52,29 @@ export function checkPassword(input: string) {
   return timingSafeEqual(left, right) ? ('ok' as const) : ('bad' as const);
 }
 
-export function setSessionCookie() {
+export function browserIsHttps(request: Request) {
+  const origin = request.headers.get('origin') || request.headers.get('referer') || '';
+  if (origin.startsWith('https://')) return true;
+  if (origin.startsWith('http://')) return false;
+  const forwarded = request.headers.get('x-forwarded-proto') || '';
+  return forwarded.split(',')[0].trim().toLowerCase() === 'https';
+}
+
+export function setSessionCookie(secure: boolean) {
   cookies().set(COOKIE, signSession(), {
     httpOnly: true,
     sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
+    secure,
     path: '/',
     maxAge: WEEK,
   });
 }
 
-export function clearSessionCookie() {
+export function clearSessionCookie(secure: boolean) {
   cookies().set(COOKIE, '', {
     httpOnly: true,
     sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
+    secure,
     path: '/',
     maxAge: 0,
   });
